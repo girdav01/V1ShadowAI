@@ -1,0 +1,302 @@
+{
+  "deployment_config": {
+    "name": "Shadow AI Detection Suite",
+    "version": "1.0.0",
+    "region": "us",
+    "deployment_mode": "alert",
+    "description": "Comprehensive Shadow AI detection and prevention for Trend Vision One"
+  },
+  
+  "approved_ai_services": {
+    "openai": {
+      "enabled": false,
+      "domains": ["api.openai.com", "api.openai.azure.com"],
+      "ip_ranges": ["13.107.238.0/24", "20.98.192.0/18"],
+      "use_cases": [
+        "Customer support automation",
+        "Content generation for marketing",
+        "Code documentation"
+      ],
+      "approved_departments": ["Marketing", "Customer Success"],
+      "data_restrictions": {
+        "prohibited": ["PII", "source_code", "financial_data", "customer_data", "credentials"],
+        "max_upload_size_mb": 5,
+        "requires_approval": true,
+        "approval_workflow": "security_team_review"
+      },
+      "compliance_notes": "GDPR compliant - data processing agreement in place"
+    },
+    
+    "anthropic": {
+      "enabled": false,
+      "domains": ["api.anthropic.com"],
+      "ip_ranges": ["34.120.0.0/16"],
+      "use_cases": [
+        "Research and development",
+        "Technical documentation",
+        "Code review assistance"
+      ],
+      "approved_departments": ["Engineering", "Research"],
+      "data_restrictions": {
+        "prohibited": ["customer_data", "financial_data", "credentials"],
+        "max_upload_size_mb": 10,
+        "requires_approval": true,
+        "code_review_required": true
+      }
+    },
+    
+    "github_copilot": {
+      "enabled": false,
+      "domains": ["copilot-proxy.githubusercontent.com", "api.githubcopilot.com"],
+      "use_cases": ["Code assistance and autocomplete"],
+      "approved_departments": ["Engineering"],
+      "data_restrictions": {
+        "prohibited": ["credentials", "api_keys", "proprietary_algorithms"],
+        "requires_code_review": true,
+        "license_required": true
+      },
+      "compliance_notes": "Enterprise license required"
+    },
+    
+    "google_ai": {
+      "enabled": false,
+      "domains": ["generativelanguage.googleapis.com", "aiplatform.googleapis.com"],
+      "use_cases": ["Data analysis", "Business intelligence"],
+      "approved_departments": ["Analytics", "Business Intelligence"],
+      "data_restrictions": {
+        "prohibited": ["PII", "financial_data"],
+        "requires_approval": true
+      }
+    }
+  },
+  
+  "corporate_exclusions": {
+    "internal_domains": [
+      "*.company.internal",
+      "*.company.com"
+    ],
+    "internal_ip_ranges": [
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ],
+    "approved_development_tools": [
+      "localhost",
+      "127.0.0.1"
+    ]
+  },
+  
+  "detection_thresholds": {
+    "api_pattern_detection": {
+      "risk_score_alert": 50,
+      "risk_score_block": 70,
+      "frequency_threshold_hourly": 10,
+      "min_request_size_kb": 1,
+      "max_request_size_mb": 100
+    },
+    
+    "data_exfiltration": {
+      "risk_score_alert": 40,
+      "risk_score_block": 70,
+      "min_payload_size_kb": 10,
+      "max_payload_size_mb": 100,
+      "sensitive_keyword_threshold": 3
+    },
+    
+    "behavioral_analytics": {
+      "score_alert": 40,
+      "score_block": 60,
+      "api_calls_hourly": 50,
+      "upload_volume_mb": 50,
+      "baseline_deviation_multiplier": 3
+    },
+    
+    "network_anomaly": {
+      "upload_baseline_multiplier": 3,
+      "burst_threshold_mb": 10,
+      "burst_time_window_minutes": 5
+    }
+  },
+  
+  "response_actions": {
+    "critical": {
+      "action": "block",
+      "notify": ["security-team@company.com", "soc@company.com"],
+      "escalate_to": "CISO",
+      "capture_full_payload": true,
+      "create_incident": true,
+      "require_investigation": true
+    },
+    
+    "high": {
+      "action": "alert",
+      "notify": ["soc@company.com"],
+      "capture_metadata": true,
+      "review_required": true
+    },
+    
+    "medium": {
+      "action": "alert",
+      "notify": ["security-monitoring@company.com"],
+      "log_only": false
+    },
+    
+    "low": {
+      "action": "log",
+      "notify": [],
+      "periodic_review": true
+    }
+  },
+  
+  "notification_settings": {
+    "email": {
+      "enabled": true,
+      "recipients": {
+        "critical": ["security-team@company.com", "ciso@company.com"],
+        "high": ["soc@company.com"],
+        "medium": ["security-monitoring@company.com"]
+      },
+      "batch_alerts": false
+    },
+    
+    "slack": {
+      "enabled": false,
+      "webhook_url": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL",
+      "channels": {
+        "critical": "#security-critical",
+        "high": "#security-alerts",
+        "medium": "#security-logs"
+      }
+    },
+    
+    "siem": {
+      "enabled": false,
+      "integration_type": "syslog",
+      "endpoint": "siem.company.com:514",
+      "format": "CEF"
+    }
+  },
+  
+  "compliance_settings": {
+    "gdpr": {
+      "enabled": true,
+      "data_retention_days": 90,
+      "pii_protection": true,
+      "right_to_be_forgotten": true
+    },
+    
+    "hipaa": {
+      "enabled": false,
+      "phi_protection": true,
+      "encryption_required": true
+    },
+    
+    "pci_dss": {
+      "enabled": false,
+      "cardholder_data_protection": true
+    },
+    
+    "sox": {
+      "enabled": false,
+      "financial_data_protection": true
+    }
+  },
+  
+  "monitoring_settings": {
+    "dashboard_refresh_minutes": 15,
+    "report_frequency": "daily",
+    "alert_aggregation_minutes": 5,
+    "baseline_learning_days": 30,
+    "anomaly_detection_enabled": true
+  },
+  
+  "tuning_parameters": {
+    "false_positive_target_percentage": 5,
+    "auto_tune_enabled": false,
+    "learning_mode_duration_hours": 72,
+    "review_frequency_days": 7
+  },
+  
+  "user_education": {
+    "send_notifications_to_users": true,
+    "notification_template": "You attempted to use an unauthorized AI service. Please review the company AI policy or contact the security team.",
+    "training_required_for_violations": true,
+    "escalation_after_violations": 3
+  },
+  
+  "incident_response": {
+    "playbook_url": "https://wiki.company.com/security/shadow-ai-playbook",
+    "escalation_procedures": {
+      "critical_alert_response_time_minutes": 15,
+      "high_alert_response_time_minutes": 60,
+      "incident_commander": "SOC Lead"
+    },
+    "forensics": {
+      "capture_full_payload_for_critical": true,
+      "retention_days": 90,
+      "encryption_required": true
+    }
+  },
+  
+  "integration_settings": {
+    "active_directory": {
+      "enabled": false,
+      "sync_user_departments": true,
+      "sync_user_roles": true
+    },
+    
+    "identity_provider": {
+      "type": "okta",
+      "enabled": false,
+      "enforce_mfa_for_ai_access": true
+    },
+    
+    "dlp_system": {
+      "enabled": false,
+      "vendor": "trend_micro",
+      "sync_policies": true
+    }
+  },
+  
+  "advanced_features": {
+    "machine_learning_detection": {
+      "enabled": false,
+      "model_version": "1.0",
+      "confidence_threshold": 0.85
+    },
+    
+    "threat_intelligence": {
+      "enabled": true,
+      "feed_sources": ["trend_micro", "misp"],
+      "update_frequency_hours": 24
+    },
+    
+    "automated_response": {
+      "enabled": false,
+      "auto_block_high_confidence": false,
+      "auto_rotate_exposed_keys": false
+    }
+  },
+  
+  "reporting": {
+    "executive_summary": {
+      "enabled": true,
+      "frequency": "weekly",
+      "recipients": ["ciso@company.com", "cto@company.com"],
+      "include_metrics": [
+        "total_alerts",
+        "blocked_attempts",
+        "top_users",
+        "data_at_risk_mb",
+        "policy_compliance_rate"
+      ]
+    },
+    
+    "detailed_technical": {
+      "enabled": true,
+      "frequency": "daily",
+      "recipients": ["soc@company.com"],
+      "include_raw_data": true
+    }
+  }
+}

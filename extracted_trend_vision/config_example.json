@@ -67,6 +67,30 @@
         "prohibited": ["PII", "financial_data"],
         "requires_approval": true
       }
+    },
+
+    "clawdbot": {
+      "enabled": false,
+      "domains": ["api.clawdbot.com", "api.clawdbot.ai", "clawdbot.com", "clawdbot.ai"],
+      "ip_ranges": [],
+      "use_cases": [
+        "AI-assisted automation",
+        "Content generation",
+        "Code assistance"
+      ],
+      "approved_departments": [],
+      "data_restrictions": {
+        "prohibited": ["PII", "source_code", "financial_data", "customer_data", "credentials"],
+        "max_upload_size_mb": 5,
+        "requires_approval": true,
+        "approval_workflow": "security_team_review"
+      },
+      "api_key_pattern": "cb[-_][A-Za-z0-9]{32,}",
+      "headers": {
+        "auth_headers": ["x-clawdbot-key", "clawdbot-api-key", "x-clawdbot-auth"],
+        "version_headers": ["clawdbot-version", "x-clawdbot-version"]
+      },
+      "compliance_notes": "Review data processing agreement before enabling"
     }
   },
   

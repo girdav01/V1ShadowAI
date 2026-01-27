@@ -46,7 +46,11 @@ class ShadowAIDNSNetworkRules:
                         "*.midjourney.com",
                         "api.elevenlabs.io",
                         "*.runpod.io",
-                        "*.modal.com"
+                        "*.modal.com",
+                        "*.clawdbot.ai",
+                        "*.clawdbot.com",
+                        "api.clawdbot.ai",
+                        "api.clawdbot.com"
                     ],
                     "pattern_matching": {
                         "subdomain_patterns": [
@@ -85,7 +89,8 @@ def analyze_dns_query(dns_query):
         'huggingface.co', 'replicate.com', 'together.xyz', 'together.ai',
         'perplexity.ai', 'character.ai', 'poe.com', 'mistral.ai',
         'groq.com', 'deepseek.com', 'stability.ai', 'elevenlabs.io',
-        'runpod.io', 'modal.com', 'deepmind.google.com'
+        'runpod.io', 'modal.com', 'deepmind.google.com',
+        'clawdbot.ai', 'clawdbot.com'
     ]
     
     # Check against known domains

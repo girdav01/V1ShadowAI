@@ -146,7 +146,7 @@ def analyze_request(http_request):
                 indicators.append(f"AI API keywords found: {keyword_count}")
             
             # Check for specific model names
-            ai_models = ['gpt-', 'claude-', 'gemini-', 'llama', 'mistral', 'palm-']
+            ai_models = ['gpt-', 'claude-', 'gemini-', 'llama', 'mistral', 'palm-', 'clawdbot-', 'clawd-']
             for model in ai_models:
                 if model in body_str.lower():
                     score += 30
@@ -252,9 +252,10 @@ def analyze_payload(http_request):
                 openai_models = ['gpt-3.5', 'gpt-4', 'gpt-4o', 'text-davinci', 'text-curie']
                 anthropic_models = ['claude-3', 'claude-2', 'claude-instant']
                 google_models = ['gemini-pro', 'gemini-ultra', 'palm-2']
+                clawdbot_models = ['clawdbot-1', 'clawdbot-2', 'clawdbot-pro', 'clawd-mini', 'clawd-ultra']
                 other_models = ['llama', 'mistral', 'mixtral', 'falcon']
                 
-                all_models = openai_models + anthropic_models + google_models + other_models
+                all_models = openai_models + anthropic_models + google_models + clawdbot_models + other_models
                 
                 for model in all_models:
                     if model in model_value:
@@ -591,11 +592,35 @@ def fingerprint_ai_service(http_request):
             confidence += 50
             service_identified = 'Anthropic'
             matches.append("Anthropic API key detected")
-        
+
         if 'anthropic-version' in headers:
             confidence += 30
             matches.append("Anthropic version header")
-    
+
+    # ClawdBot Fingerprint
+    if 'x-clawdbot-key' in headers or 'clawdbot-api-key' in headers:
+        confidence += 50
+        service_identified = 'ClawdBot'
+        matches.append("ClawdBot API key header detected")
+
+    if 'x-clawdbot-auth' in headers:
+        confidence += 40
+        service_identified = 'ClawdBot'
+        matches.append("ClawdBot auth header detected")
+
+    if 'clawdbot-version' in headers or 'x-clawdbot-version' in headers:
+        confidence += 30
+        service_identified = 'ClawdBot'
+        matches.append("ClawdBot version header detected")
+
+    if 'authorization' in headers:
+        auth = headers['authorization']
+        # ClawdBot API key pattern (cb- prefix)
+        if 'Bearer cb-' in auth or auth.startswith('Bearer cb_'):
+            confidence += 50
+            service_identified = 'ClawdBot'
+            matches.append("ClawdBot Bearer token detected")
+
     # Google AI Fingerprint
     if 'authorization' in headers:
         auth = headers['authorization']
@@ -677,7 +702,11 @@ def fingerprint_ai_service(http_request):
         'together.ai',
         'groq.com',
         'mistral.ai',
-        'perplexity.ai'
+        'perplexity.ai',
+        'clawdbot.ai',
+        'clawdbot.com',
+        'api.clawdbot.com',
+        'api.clawdbot.ai'
     ]
     
     for domain in ai_domains:
@@ -704,7 +733,11 @@ def fingerprint_ai_service(http_request):
             'openai-node',
             'python-requests',  # Often used for API calls
             'axios',  # JS HTTP client
-            'okhttp'  # Android/Java
+            'okhttp',  # Android/Java
+            'clawdbot-sdk',
+            'clawdbot-python',
+            'clawdbot-node',
+            'clawdbot'
         ]
         
         for indicator in sdk_indicators:
@@ -802,7 +835,8 @@ def detect_api_keys(http_request):
         'Cohere': r'co-[A-Za-z0-9]{40}',
         'Azure OpenAI': r'[a-f0-9]{32}',
         'AWS Bedrock': r'AKIA[0-9A-Z]{16}',
-        'Replicate': r'r8_[A-Za-z0-9]{40}'
+        'Replicate': r'r8_[A-Za-z0-9]{40}',
+        'ClawdBot': r'cb[-_][A-Za-z0-9]{32,}'
     }
     
     # Check Authorization header
@@ -962,7 +996,8 @@ def check_legitimate_endpoint(domain, keys_found):
         'Google': ['generativelanguage.googleapis.com', 'aiplatform.googleapis.com'],
         'Hugging Face': ['huggingface.co', 'api-inference.huggingface.co'],
         'Cohere': ['api.cohere.ai'],
-        'Replicate': ['api.replicate.com']
+        'Replicate': ['api.replicate.com'],
+        'ClawdBot': ['api.clawdbot.com', 'api.clawdbot.ai', 'clawdbot.com', 'clawdbot.ai']
     }
     
     for key_info in keys_found:
